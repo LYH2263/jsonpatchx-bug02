@@ -9,5 +9,9 @@ func (d *Document) LastOps() []Op {
 func (d *Document) Diff() []Op {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.lastOps
+	// Return an isolated copy so callers may freely mutate elements (e.g.
+	// repainting a Path for editor highlighting) without corrupting the
+	// document's internal op table. Diff/Replay in the same process must
+	// observe the original history, not a display-tainted one.
+	return CloneOps(d.lastOps)
 }
